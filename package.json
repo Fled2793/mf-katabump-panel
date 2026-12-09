@@ -1,7 +1,7 @@
 {
   "name": "mf-panel",
-  "version": "2.4.3",
-  "updateRepository": "taap94/mf-katabump-panel",
+  "version": "2.4.4",
+  "updateRepository": "Fled2793/mf-katabump-panel",
   "private": true,
   "description": "Katabump non-root runner with native client subscriptions and a token-authenticated node adapter.",
   "main": "index.js",
