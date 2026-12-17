@@ -1,7 +1,7 @@
 {
-  "version": "2.4.6",
+  "version": "2.4.7",
   "files": {
-    "index.js": "bc137b9825e649f68095cbf9c8ac4242f6790dfd74be0da327491782efa59248",
-    "package.json": "8a7703ca2558a685bc06cc5ba40d51f38b71f75ac52fd790a2f1433b86d0a688"
+    "index.js": "dca57af1d4b6d3cea7f9238b26e7fe5b7698e30c55eaa44a0cc295eaee74d8ee",
+    "package.json": "6b6f87621f2100bdef002f10bc7a19826415be872e98bdcdd3095910d37f4034"
   }
 }
