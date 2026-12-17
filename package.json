@@ -1,6 +1,6 @@
 {
   "name": "mf-panel",
-  "version": "2.5.1",
+  "version": "2.5.2",
   "updateRepository": "Fled2793/mf-katabump-panel",
   "private": true,
   "description": "Katabump non-root runner with native client subscriptions and a token-authenticated node adapter.",
