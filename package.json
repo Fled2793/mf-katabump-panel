@@ -8,7 +8,7 @@
   "scripts": {
     "start": "node index.js",
     "test": "node -e \"process.env.SELFTEST='1';require('./index.js')\"",
-    "release": "node -e \"const fs=require('fs'),c=require('crypto'),files={};for(const n of ['index.js','package.json'])files[n]=c.createHash('sha256').update(fs.readFileSync(n)).digest('hex');fs.writeFileSync('update-manifest.json',JSON.stringify({version:require('./package.json').version,files},null,2));\""
+    "release": "node -e \"const fs=require('fs'),c=require('crypto'),files={},h=n=>c.createHash('sha256').update(fs.readFileSync(n,'utf8').replace(/\\r\\n/g,'\\n')).digest('hex');for(const n of ['index.js','package.json'])files[n]=h(n);fs.writeFileSync('update-manifest.json',JSON.stringify({version:require('./package.json').version,files},null,2));\""
   },
   "engines": {
     "node": ">=16"
