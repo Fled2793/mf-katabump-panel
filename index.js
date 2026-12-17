@@ -863,12 +863,15 @@ function realityKeyPair() {
   };
 }
 
-// VLESS + REALITY + XHTTP, matching the operator's 3x-ui inbound: SNI/target
-// www.samsung.com, the same shortId, a random path and the same xhttp knobs.
+// VLESS + REALITY over plain TCP, the universally supported Reality shape.
+// XHTTP was tried first but the panel wraps its xhttp knobs in an `extra=`
+// link parameter that v2rayN/v2rayNG choke on; classic Reality has no such
+// transport parameters and works in every client.
 function realityStream(host, keys) {
   const body = {
-    network: "xhttp",
+    network: "tcp",
     security: "reality",
+    tcpSettings: { header: { type: "none" } },
     realitySettings: {
       show: false, xver: 0,
       target: REALITY_TARGET,
@@ -878,10 +881,6 @@ function realityStream(host, keys) {
       shortIds: [REALITY_SHORT_ID],
       mldsa65Seed: "",
       settings: { publicKey: keys.publicKey, fingerprint: "chrome", serverName: "", spiderX: "/", mldsa65Verify: "" },
-    },
-    xhttpSettings: {
-      host: host || "", path: "/xh-" + crypto.randomBytes(10).toString("hex"), mode: "auto",
-      scMaxBufferedPosts: 30, scStreamUpServerSecs: "20-80", xPaddingBytes: "100-1000",
     },
   };
   const proxy = proxyField(host, "reality");
@@ -1131,6 +1130,25 @@ async function seed(username, password, host) {
       skipped.push(spec.remark + " (" + e.message + ")");
       log("اینباند ساخته نشد: " + e.message);
     }
+  }
+  // The Reality inbound first shipped on XHTTP; move an existing one to the
+  // classic TCP transport without touching its keys or its clients.
+  for (const row of existing) {
+    if (Number(row.port) !== PORTS.reality) continue;
+    let stream = {};
+    try { stream = JSON.parse(asText(row.streamSettings) || "{}"); } catch (e) { stream = {}; }
+    if (stream.network === "tcp" && stream.security === "reality") continue;
+    stream.network = "tcp";
+    stream.security = "reality";
+    delete stream.xhttpSettings;
+    if (!stream.tcpSettings) stream.tcpSettings = { header: { type: "none" } };
+    try {
+      const fields = Object.assign({}, row, { streamSettings: JSON.stringify(stream) });
+      delete fields.clientStats;
+      for (const key of Object.keys(fields)) fields[key] = typeof fields[key] === "object" ? JSON.stringify(fields[key]) : String(fields[key]);
+      await panelRequest("POST", BASE + "/panel/api/inbounds/update/" + row.id, { cookie, body: formBody(fields) });
+      log("اینباند Reality به معادل کلاسیک TCP منتقل شد.");
+    } catch (e) { log("انتقال اینباند Reality ناموفق: " + e.message); }
   }
   const refreshed = await refreshLinks(cookie, host);
   if (refreshed) log("آدرس لینک‌ها به " + host + " به‌روز شد: " + refreshed);
